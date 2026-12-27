@@ -40,17 +40,31 @@ export class KanbanPanel {
       'Kanban Board',
       vscode.ViewColumn.One,
       {
-        enableScripts: true,
+        ...getWebviewOptions(extensionUri),
         retainContextWhenHidden: true,
-        localResourceRoots: [
-          vscode.Uri.joinPath(extensionUri, 'media'),
-        ],
       }
     );
 
     const kanbanPanel = new KanbanPanel(panel, extensionUri, fileUri, taskId);
     KanbanPanel.panels.set(key, kanbanPanel);
     panel.reveal(vscode.ViewColumn.One);
+  }
+
+  /**
+   * Reopens a board tab that VS Code restored after a restart. The board file's URI comes
+   * from the webview state that the board saved. Boards from older versions saved no URI,
+   * and a board whose file has since been deleted or moved can't be shown, so those tabs
+   * are closed instead of being left blank or recreating the file.
+   */
+  public static async revive(panel: vscode.WebviewPanel, extensionUri: vscode.Uri, state: unknown) {
+    const fileUri = getBoardUriFromState(state);
+    if (!fileUri || !(await fileExists(fileUri)) || KanbanPanel.panels.has(fileUri.toString())) {
+      panel.dispose();
+      return;
+    }
+
+    panel.webview.options = getWebviewOptions(extensionUri);
+    KanbanPanel.panels.set(fileUri.toString(), new KanbanPanel(panel, extensionUri, fileUri));
   }
 
   private constructor(panel: vscode.WebviewPanel, extensionUri: vscode.Uri, fileUri: vscode.Uri, private _pendingTaskId?: string) {
@@ -434,6 +448,7 @@ export class KanbanPanel {
     return {
       canArchiveCards: !isArchiveBoardFile(this._fileUri),
       completedColumnGlobs: getCompletedColumnGlobs(),
+      boardUri: this._fileUri.toString(),
       viewState: KanbanPanel.viewStateStore?.get(this._viewStateKey()),
     };
   }
@@ -483,4 +498,34 @@ export class KanbanPanel {
 
 function isArchiveBoardFile(uri: vscode.Uri): boolean {
   return uri.path.split('/').pop()?.toLowerCase() === 'archive.kanban.md';
+}
+
+function getWebviewOptions(extensionUri: vscode.Uri): vscode.WebviewOptions {
+  return {
+    enableScripts: true,
+    localResourceRoots: [
+      vscode.Uri.joinPath(extensionUri, 'media'),
+    ],
+  };
+}
+
+function getBoardUriFromState(state: unknown): vscode.Uri | undefined {
+  const boardUri = (state as { boardUri?: unknown } | undefined)?.boardUri;
+  if (typeof boardUri !== 'string' || !boardUri) {
+    return undefined;
+  }
+  try {
+    return vscode.Uri.parse(boardUri, true);
+  } catch {
+    return undefined;
+  }
+}
+
+async function fileExists(uri: vscode.Uri): Promise<boolean> {
+  try {
+    const stat = await vscode.workspace.fs.stat(uri);
+    return (stat.type & vscode.FileType.File) !== 0;
+  } catch {
+    return false;
+  }
 }

@@ -2,6 +2,12 @@
 
 All notable changes to the **MD Kanban** extension will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- Kanban board tabs that were open when VS Code closed now reopen with the workspace, in the same editor group, with their collapsed columns, groups and filters. A board whose file was deleted or moved is closed instead of reopening empty. A board left open while 0.4.3 or earlier was running doesn't reopen on the first restart after the update, because those versions didn't save which file it showed. Reported by [@albertmelugin](https://github.com/albertmelugin) ([#7](https://github.com/jebakumarj/md-kanban/issues/7)).
+
 ## [0.4.3] - 2026-10-05
 
 ### Fixed
