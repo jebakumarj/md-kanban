@@ -4,6 +4,8 @@ import { KanbanBoard } from './kanbanParser';
 export interface WebviewBoardConfig {
   canArchiveCards: boolean;
   completedColumnGlobs: string[];
+  /** The board file's URI, kept in webview state so the board can be restored on restart. */
+  boardUri: string;
   /** Saved collapsed columns, collapsed groups, and filters for this board file. */
   viewState?: unknown;
 }

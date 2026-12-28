@@ -36,6 +36,9 @@
   if (savedState && savedState.confirmationPrefs) {
     confirmationPrefs = { ...confirmationPrefs, ...savedState.confirmationPrefs };
   }
+  // The board file's URI is kept in webview state so the panel serializer can reopen
+  // this board when VS Code restores its tabs on restart.
+  writeWebviewState();
 
   function render() {
     const app = document.getElementById('app');
@@ -267,8 +270,12 @@
     );
   }
 
+  function writeWebviewState() {
+    vscode.setState({ collapsedGroups, collapsedColumns, filters, confirmationPrefs, boardUri: boardConfig.boardUri });
+  }
+
   function persistState() {
-    vscode.setState({ collapsedGroups, collapsedColumns, filters, confirmationPrefs });
+    writeWebviewState();
     // Debounced because the search box persists on every keystroke.
     window.clearTimeout(viewStateTimer);
     viewStateTimer = window.setTimeout(() => {

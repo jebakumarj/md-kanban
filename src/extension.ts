@@ -11,6 +11,11 @@ import { CodeTodoItem, CodeTodosProvider } from './views/todosTree';
 
 export function activate(context: vscode.ExtensionContext) {
   KanbanPanel.setViewStateStore(context.workspaceState);
+  context.subscriptions.push(
+    vscode.window.registerWebviewPanelSerializer(KanbanPanel.viewType, {
+      deserializeWebviewPanel: (panel, state) => KanbanPanel.revive(panel, context.extensionUri, state),
+    })
+  );
   const boardsProvider = new KanbanBoardsProvider();
   const todosProvider = new CodeTodosProvider(
     vscode.Uri.joinPath(context.extensionUri, 'src', 'image', 'todo-checked.svg')

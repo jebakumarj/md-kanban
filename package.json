@@ -44,7 +44,8 @@
     "onCommand:md-kanban.refreshTimeline",
     "onCommand:md-kanban.showTimeline",
     "onCommand:md-kanban.refreshCalendar",
-    "onCommand:md-kanban.showCalendar"
+    "onCommand:md-kanban.showCalendar",
+    "onWebviewPanel:mdKanban.boardView"
   ],
   "main": "./out/extension.js",
   "contributes": {
